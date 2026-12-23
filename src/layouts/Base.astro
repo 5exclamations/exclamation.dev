@@ -48,8 +48,9 @@ const head = meta ?? dict.meta;
 const subset = localeSubset[locale];
 
 /**
- * Two preloads on every route: the locale's own subset of the two display
- * faces.
+ * Two preloads on every route: normally the locale's subset of the display
+ * and text faces. Azerbaijani service titles mix latin-ext and latin glyphs,
+ * so the second preload goes to the other Geologica subset on those pages.
  *
  * Adding the `latin` subset as well — it is fetched on every az and ru page,
  * just discovered late — was measured and reverted: it pushed the home page
@@ -63,7 +64,9 @@ const subset = localeSubset[locale];
  */
 const fontPreloads = [
   `/fonts/Geologica-${subset}.woff2`,
-  `/fonts/Commissioner-${subset}.woff2`,
+  locale === 'az' && schemaKind === 'service'
+    ? '/fonts/Geologica-latin.woff2'
+    : `/fonts/Commissioner-${subset}.woff2`,
 ];
 
 const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
